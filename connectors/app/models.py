@@ -31,3 +31,29 @@ class SqlContextResponse(BaseModel):
     dialect: str
     tables: list[TableContext]
     text: str  # la representación compacta lista para el prompt
+
+class FieldInfo(BaseModel):
+    name: str
+    types: list[str]
+    presence: str  # ej. "4/5" -> apareció en 4 de 5 documentos muestreados
+
+
+class CollectionContext(BaseModel):
+    name: str
+    document_count: int
+    sampled: int
+    fields: list[FieldInfo]
+    sample_documents: list[dict]
+
+
+class MongoContextRequest(BaseModel):
+    connection_string: str
+    database: str
+    sample_size: int = 20
+
+
+class MongoContextResponse(BaseModel):
+    source_type: str = "mongo"
+    database: str
+    collections: list[CollectionContext]
+    text: str

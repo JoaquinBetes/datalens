@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
-
+from app.connectors.mongo import build_mongo_context
+from app.models import MongoContextRequest, MongoContextResponse
 from app.connectors.sql import build_sql_context
 from app.models import SqlContextRequest, SqlContextResponse
 
@@ -23,4 +24,14 @@ def sql_context(req: SqlContextRequest):
         raise HTTPException(
             status_code=400,
             detail=f"No se pudo leer la fuente SQL: {exc}",
+        )
+
+@app.post("/connectors/mongo/context", response_model=MongoContextResponse)
+def mongo_context(req: MongoContextRequest):
+    try:
+        return build_mongo_context(req.connection_string, req.database, req.sample_size)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"No se pudo leer la fuente Mongo: {exc}",
         )
