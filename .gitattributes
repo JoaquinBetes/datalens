@@ -1,0 +1,9 @@
+# Normalizar saltos de línea: LF dentro del repo
+* text=auto eol=lf
+
+# Tratar como binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
