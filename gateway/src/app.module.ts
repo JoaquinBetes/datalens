@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ApiKeyGuard } from './auth/api-key.guard';
 import { Source } from './entities/source.entity';
 import { User } from './entities/user.entity';
 
@@ -20,11 +21,12 @@ import { User } from './entities/user.entity';
         password: config.get<string>('DB_PASSWORD'),
         database: config.get<string>('DB_NAME'),
         entities: [User, Source],
-        synchronize: true, // ⚠️ solo dev
+        synchronize: true,
       }),
     }),
+    TypeOrmModule.forFeature([User]),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, ApiKeyGuard],
 })
 export class AppModule {}
