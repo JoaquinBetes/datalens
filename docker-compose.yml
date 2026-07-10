@@ -36,7 +36,34 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+  connectors:
+    build: ./connectors
+    container_name: datalens-connectors
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
+  gateway:
+    build: ./gateway
+    container_name: datalens-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: datalens_app
+      CONNECTORS_URL: http://connectors:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      connectors:
+        condition: service_healthy
 volumes:
   pgdata:
   mongodata:
