@@ -1,6 +1,14 @@
 from pydantic import BaseModel
 
 
+class TokenStats(BaseModel):
+    raw_tokens_estimate: int
+    context_tokens: int
+    saved_tokens: int
+    saved_pct: float
+
+
+# ---- SQL ----
 class SqlContextRequest(BaseModel):
     connection_string: str
     sample_size: int = 3
@@ -30,8 +38,11 @@ class SqlContextResponse(BaseModel):
     source_type: str = "sql"
     dialect: str
     tables: list[TableContext]
-    text: str  # la representación compacta lista para el prompt
+    text: str
+    token_stats: TokenStats
 
+
+# ---- Mongo ----
 class FieldInfo(BaseModel):
     name: str
     types: list[str]
@@ -57,3 +68,4 @@ class MongoContextResponse(BaseModel):
     database: str
     collections: list[CollectionContext]
     text: str
+    token_stats: TokenStats

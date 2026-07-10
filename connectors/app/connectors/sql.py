@@ -1,4 +1,5 @@
 import json
+from app.tokens import estimate_tokens, token_savings
 
 from sqlalchemy import create_engine, inspect, text
 
@@ -71,6 +72,7 @@ def build_sql_context(connection_string: str, sample_size: int = 3) -> dict:
             "tables": tables,
         }
         context["text"] = _render_text(context)
+        context["token_stats"] = _token_stats(context)
         return context
     finally:
         engine.dispose()
@@ -100,3 +102,12 @@ def _render_text(context: dict) -> str:
             for row in t["sample_rows"]:
                 lines.append("  - " + json.dumps(row, ensure_ascii=False))
     return "\n".join(lines)
+
+def _token_stats(context: dict) -> dict:
+    raw = 0
+    for t in context["tables"]:
+        sample = t["sample_rows"]
+        if sample and t["row_count"]:
+            per_row = estimate_tokens(json.dumps(sample, ensure_ascii=False)) / len(sample)
+            raw += round(per_row * t["row_count"])
+    return token_savings(raw, estimate_tokens(context["text"]))

@@ -1,6 +1,6 @@
 import json
 from datetime import datetime
-
+from app.tokens import estimate_tokens, token_savings
 from pymongo import MongoClient
 
 
@@ -74,6 +74,7 @@ def build_mongo_context(connection_string: str, database: str, sample_size: int 
             "collections": collections,
         }
         context["text"] = _render_text(context)
+        context["token_stats"] = _token_stats(context)
         return context
     finally:
         client.close()
@@ -87,3 +88,12 @@ def _render_text(context: dict) -> str:
             types = "|".join(f["types"])
             lines.append(f"  - {f['name']}: {types} · {f['presence']}")
     return "\n".join(lines)
+
+def _token_stats(context: dict) -> dict:
+    raw = 0
+    for c in context["collections"]:
+        sample = c["sample_documents"]
+        if sample and c["document_count"]:
+            per_doc = estimate_tokens(json.dumps(sample, ensure_ascii=False)) / len(sample)
+            raw += round(per_doc * c["document_count"])
+    return token_savings(raw, estimate_tokens(context["text"]))
