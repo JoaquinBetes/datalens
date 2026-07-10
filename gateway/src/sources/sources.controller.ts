@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiKeyGuard } from '../auth/api-key.guard';
 import { CreateSourceDto } from './dto/create-source.dto';
 import { SourcesService } from './sources.service';
@@ -16,5 +25,10 @@ export class SourcesController {
   @Get()
   findAll(@Req() req: any) {
     return this.sourcesService.findAllForUser(req.user);
+  }
+
+  @Get(':id/context')
+  getContext(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    return this.sourcesService.getContext(id, req.user);
   }
 }
