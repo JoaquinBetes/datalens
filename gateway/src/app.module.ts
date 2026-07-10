@@ -4,8 +4,9 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ApiKeyGuard } from './auth/api-key.guard';
+import { AuthModule } from './auth/auth.module';
 import { Source } from './entities/source.entity';
+import { SourcesModule } from './sources/sources.module';
 import { User } from './entities/user.entity';
 
 @Module({
@@ -24,9 +25,10 @@ import { User } from './entities/user.entity';
         synchronize: true,
       }),
     }),
-    TypeOrmModule.forFeature([User]),
+    AuthModule,
+    SourcesModule,
   ],
   controllers: [AppController],
-  providers: [AppService, ApiKeyGuard],
+  providers: [AppService],
 })
 export class AppModule {}
